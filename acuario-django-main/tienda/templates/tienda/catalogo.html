@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Acuario Garbo | Pasión por el Aquascaping</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    
+    <style>
+        :root { --primary-color: #006994; --accent-color: #00b4d8; --bg-gradient-start: #f0f8ff; --bg-gradient-end: #e0f7fa; }
+        body { font-family: 'Poppins', sans-serif; background: linear-gradient(180deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%); min-height: 100vh; color: #333; }
+        .navbar-glass { background: rgba(0, 45, 70, 0.95); backdrop-filter: blur(10px); border-bottom: 3px solid var(--accent-color); }
+        .hero-section { background: url('https://images.unsplash.com/photo-1522069169874-c58ec4b76be5?q=80&w=2000&auto=format&fit=crop') no-repeat center center; background-size: cover; height: 300px; position: relative; border-radius: 0 0 50px 50px; margin-bottom: 40px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); }
+        .hero-overlay { background: rgba(0,0,0,0.5); height: 100%; width: 100%; border-radius: 0 0 50px 50px; display: flex; align-items: center; justify-content: center; flex-direction: column; color: white; text-align: center; }
+        .card-product { border: none; border-radius: 15px; background: rgba(255, 255, 255, 0.9); box-shadow: 0 5px 15px rgba(0, 100, 150, 0.08); transition: all 0.3s ease; overflow: hidden; cursor: pointer; }
+        .card-product:hover { transform: translateY(-8px); box-shadow: 0 15px 30px rgba(0, 100, 150, 0.2); }
+        .card-img-wrapper { overflow: hidden; height: 220px; position: relative; }
+        .card-img-top { height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+        .card-product:hover .card-img-top { transform: scale(1.1); }
+        .footer { background-color: #002d46; color: white; padding: 40px 0 20px 0; margin-top: 60px; border-top: 5px solid var(--accent-color); }
+        .social-icon { font-size: 1.5rem; color: white; margin-right: 15px; transition: color 0.3s; }
+        .social-icon:hover { color: var(--accent-color); }
+        .carrito-float { position: fixed; bottom: 30px; right: 30px; z-index: 990; background: linear-gradient(45deg, #11998e, #38ef7d); border: none; box-shadow: 0 4px 15px rgba(0,0,0,0.3); border-radius: 50px; padding: 15px 25px; font-weight: bold; animation: bounce 2s infinite; }
+        @keyframes bounce { 0%, 20%, 50%, 80%, 100% {transform: translateY(0);} 40% {transform: translateY(-10px);} 60% {transform: translateY(-5px);} }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark navbar-glass sticky-top">
+  <div class="container">
+    <a class="navbar-brand fw-bold fs-4" href="/"><i class="bi bi-water"></i> Acuario Garbo</a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto align-items-center">
+            <li class="nav-item">
+                <a class="btn btn-outline-info text-white fw-bold mx-2 border-2 rounded-pill" href="/calculadora">
+                    <i class="bi bi-activity"></i> Lab. Compatibilidad
+                </a>
+            </li>
+            <li class="nav-item">
+                {% if request.user.is_authenticated %}
+                <a class="btn btn-outline-light text-white fw-bold mx-2 border-2 rounded-pill" href="{% url 'panel_admin' %}">
+                    <i class="bi bi-speedometer2"></i> Panel
+                </a>
+                {% else %}
+                <a class="btn btn-outline-light text-white fw-bold mx-2 border-2 rounded-pill" href="{% url 'login' %}">
+                    <i class="bi bi-box-arrow-in-right"></i> Ingresar
+                </a>
+                {% endif %}
+            </li>
+            <li class="nav-item d-none d-lg-block">
+                <button class="btn btn-outline-info border-0 text-white position-relative" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasCarrito">
+                    <i class="bi bi-cart3 fs-4"></i>
+                    <span id="desktop-count" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;">0</span>
+                </button>
+            </li>
+        </ul>
+    </div>
+    <button class="btn btn-outline-info d-lg-none border-0 text-white ms-auto" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasCarrito">
+        <i class="bi bi-cart3 fs-3"></i> <span id="mobile-count" class="badge bg-danger rounded-pill">0</span>
+    </button>
+  </div>
+</nav>
+
+<header class="hero-section">
+    <div class="hero-overlay px-3">
+        <h1 class="display-4 fw-bold">El mundo acuático en tu hogar</h1>
+        <p class="lead">Peces exóticos, sustratos y todo para tu ecosistema.</p>
+        <div class="mt-3">
+            <a href="#catalogo" class="btn btn-info btn-lg text-white rounded-pill shadow px-4">Ver Catálogo</a>
+            </div>
+    </div>
+</header>
+
+<div class="container" id="catalogo">
+    <div class="row">
+        <div class="col-md-3 mb-5">
+            <h5 class="fw-bold mb-3 text-primary"><i class="bi bi-grid-fill"></i> Explorar</h5>
+            <div class="list-group list-group-flush mb-4">
+                <a href="/" class="list-group-item list-group-item-action {% if not filtro_actual %}active bg-primary text-white{% endif %} rounded-3 mb-1">Todo el catálogo</a>
+                {% for cat in categorias %}
+                <a href="?categoria={{ cat.id }}" class="list-group-item list-group-item-action {% if filtro_actual == cat.id %}active bg-primary text-white{% endif %} rounded-3 mb-1">{{ cat.nombre }}</a>
+                {% endfor %}
+            </div>
+            
+            <div class="card border-0 bg-primary text-white text-center p-3 rounded-4 shadow-sm mb-3 position-relative overflow-hidden">
+                <i class="bi bi-tsunami position-absolute start-0 bottom-0 text-white-50" style="font-size: 5rem; opacity: 0.2; transform: translate(-20%, 20%);"></i>
+                <h5 class="fw-bold z-1 position-relative">¿Acuario Nuevo?</h5>
+                <p class="small z-1 position-relative">Calcula los litros y la compatibilidad gratis.</p>
+                <a href="/calculadora" class="btn btn-light text-primary fw-bold rounded-pill w-100 z-1 position-relative stretched-link"><i class="bi bi-calculator"></i> Ir al Lab</a>
+            </div>
+        </div>
+
+        <div class="col-md-9">
+            <div class="row mb-5 justify-content-center">
+                <div class="col-md-10">
+                    <form method="GET" class="position-relative">
+                        {% if filtro_actual %}<input type="hidden" name="categoria" value="{{ filtro_actual }}">{% endif %}
+                        <input class="form-control form-control-lg rounded-pill ps-5 shadow-sm border-0 py-3" type="search" name="q" placeholder="¿Qué buscas? Ej: Betta, Arena..." value="{{ busqueda_actual|default:'' }}">
+                        <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted fs-5"></i>
+                        {% if busqueda_actual %}<a href="/" class="position-absolute top-50 end-0 translate-middle-y me-3 text-danger fs-5"><i class="bi bi-x-circle-fill"></i></a>{% endif %}
+                    </form>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                {% if not productos %}
+                    <div class="col-12 text-center py-5">
+                        <i class="bi bi-droplet-half display-1 text-muted"></i>
+                        <h3 class="mt-3 text-muted">No encontramos resultados</h3>
+                        <a href="/" class="btn btn-outline-primary mt-2">Ver todo</a>
+                    </div>
+                {% endif %}
+
+                {% for p in productos %}
+                    {% if p.estado != 'CUARENTENA' %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card card-product h-100 {% if p.stock <= 0 or p.estado == 'CRECIMIENTO' %}opacity-75 bg-light{% endif %}" 
+                             onclick="abrirModalDetalle('{{ p.nombre|escapejs }}', '{{ p.descripcion|escapejs }}', '{{ p.precio }}', '{{ p.naturaleza|escapejs }}', '{% if p.imagen %}{{ p.imagen.url|escapejs }}{% endif %}')">
+                            
+                            {% if p.estado == 'CRECIMIENTO' %}
+                            <div class="position-absolute top-50 start-50 translate-middle z-3 text-center w-100">
+                                <span class="badge bg-warning text-dark fs-6 px-4 py-2 border border-2 border-white shadow-lg" style="letter-spacing: 1px;">
+                                    <i class="bi bi-clock-history"></i> PRÓXIMAMENTE<br>
+                                    <small class="fw-normal">Disponible: {{ p.fecha_listo|date:"d/m/Y" }}</small>
+                                </span>
+                            </div>
+                            {% elif p.stock <= 0 %}
+                            <div class="position-absolute top-50 start-50 translate-middle z-3 text-center w-100">
+                                <span class="badge bg-dark text-white fs-5 px-4 py-2 border border-2 border-white shadow-lg" style="letter-spacing: 2px;">AGOTADO</span>
+                            </div>
+                            {% endif %}
+
+                            {% if p.naturaleza == 'PACIFICA' %}<span class="badge bg-success position-absolute top-0 end-0 m-3 shadow-sm z-2">Pacífico</span>{% elif p.naturaleza == 'AGRESIVA' %}<span class="badge bg-danger position-absolute top-0 end-0 m-3 shadow-sm z-2">Agresivo</span>{% endif %}
+                            
+                            <div class="card-img-wrapper" style="{% if p.stock <= 0 or p.estado == 'CRECIMIENTO' %}filter: grayscale(80%);{% endif %}">
+                                {% if p.imagen %}<img src="{{ p.imagen.url }}" class="card-img-top" alt="{{ p.nombre }}">{% else %}<div class="bg-secondary text-white h-100 d-flex align-items-center justify-content-center"><i class="bi bi-camera-fill h1"></i></div>{% endif %}
+                            </div>
+                            <div class="card-body d-flex flex-column">
+                                <div class="d-flex justify-content-between align-items-start mb-1">
+                                    <small class="text-uppercase text-info fw-bold" style="font-size: 0.7rem;">{{ p.categoria.nombre }}</small>
+                                    <small class="text-muted" style="font-size: 0.7rem;">Stock: {{ p.stock }}</small>
+                                </div>
+                                <h5 class="card-title fw-bold text-dark">{{ p.nombre }}</h5>
+                                <p class="card-text text-muted small flex-grow-1">{{ p.descripcion|truncatechars:80 }}</p>
+                                <div class="d-flex justify-content-between align-items-center mt-3">
+                                    <h4 class="mb-0 fw-bold text-primary">${{ p.precio }}</h4>
+                                    <span class="btn btn-sm btn-outline-secondary rounded-pill">Ver detalles</span>
+                                </div>
+                                
+                                <div class="input-group mt-3" onclick="event.stopPropagation()">
+                                    {% if p.estado == 'DISPONIBLE' and p.stock > 0 %}
+                                        <input type="number" id="qty-{{ p.id }}" class="form-control text-center border-primary" value="1" min="1" max="{{ p.stock }}" style="max-width: 60px;">
+                                        <button class="btn btn-primary w-100 flex-grow-1 btn-add-cart" onclick="agregarAlCarrito(event, {{ p.id }}, '{{ p.nombre|escapejs }}', {{ p.precio }})">
+                                            Añadir <i class="bi bi-cart-plus-fill ms-1"></i>
+                                        </button>
+                                    {% else %}
+                                        <button class="btn btn-secondary w-100" disabled>
+                                            {% if p.estado == 'CRECIMIENTO' %}
+                                                <i class="bi bi-hourglass-split me-1"></i> En Crecimiento
+                                            {% else %}
+                                                <i class="bi bi-x-circle me-1"></i> Sin Stock
+                                            {% endif %}
+                                        </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="footer">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <h5 class="fw-bold text-info mb-3">Acuario Garbo</h5>
+                <p class="small text-white-50">Expertos en vida acuática. Llevamos el ecosistema perfecto a la puerta de tu casa.</p>
+            </div>
+            <div class="col-md-4 mb-4">
+                <h5 class="fw-bold text-info mb-3">Contacto</h5>
+                <ul class="list-unstyled text-white-50">
+                    <li class="mb-2"><i class="bi bi-geo-alt-fill me-2"></i> Valdivia, Chile</li>
+                    <li class="mb-2"><i class="bi bi-whatsapp me-2"></i> +56 9 47480054</li>
+                    <li class="mb-2"><i class="bi bi-envelope-fill me-2"></i> contacto@acuariogarbo.cl</li>
+                </ul>
+            </div>
+            <div class="col-md-4 mb-4 text-center text-md-start">
+                <h5 class="fw-bold text-info mb-3">Síguenos</h5>
+                <div>
+                    <a href="https://www.instagram.com/garbo.cl?utm_source=qr&igsh=MXI2dXNqOXRsNnBmag%3D%3D" class="social-icon"><i class="bi bi-instagram"></i></a>
+                    <a href="#" class="social-icon"><i class="bi bi-facebook"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="row mt-4 pt-3 border-top border-secondary">
+            <div class="col-12 text-center text-white-50 small">&copy; 2026 Acuario Garbo. Todos los derechos reservados.</div>
+        </div>
+    </div>
+</footer>
+
+<div class="modal fade" id="productModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
+      <div class="modal-body p-0">
+        <div id="modal-img-container" class="bg-light position-relative" style="height: 250px;">
+            <img id="modal-img" src="" class="w-100 h-100 object-fit-cover" alt="Producto">
+            <button type="button" class="btn-close position-absolute top-0 end-0 m-3 bg-white p-2" data-bs-dismiss="modal" aria-label="Close"></button>
+            <span id="modal-badge" class="badge position-absolute bottom-0 start-0 m-3 fs-6 shadow"></span>
+        </div>
+        <div class="p-4">
+            <h3 class="fw-bold mb-1" id="modal-title">Nombre Producto</h3>
+            <h4 class="text-primary fw-bold mb-3" id="modal-price">$0</h4>
+            <hr>
+            <h6 class="text-uppercase text-muted small fw-bold">Descripción Completa</h6>
+            <p class="text-secondary" id="modal-desc">Descripción aquí...</p>
+            <div class="alert alert-info d-flex align-items-center" role="alert">
+                <i class="bi bi-truck me-2 fs-4"></i><div>Envíos a todo Chile. Empaque seguro garantizado.</div>
+            </div>
+        </div>
+      </div>
+      <div class="modal-footer border-0 p-3 bg-light"><button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Cerrar</button></div>
+    </div>
+  </div>
+</div>
+
+<button class="btn btn-success btn-lg carrito-float" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasCarrito">
+    <i class="bi bi-bag-check-fill"></i> <span class="d-none d-md-inline ms-2">Mi Pedido</span> 
+    <span class="badge bg-white text-success ms-1 rounded-pill" id="float-count">0</span>
+</button>
+
+<div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasCarrito" aria-labelledby="offcanvasLabel">
+  <div class="offcanvas-header bg-primary text-white">
+    <h5 class="offcanvas-title"><i class="bi bi-cart3"></i> Tu Ecosistema</h5>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="offcanvas-body d-flex flex-column bg-light">
+    <form id="guardarPedidoForm" method="POST" action="{% url 'guardar_pedido' %}" class="flex-grow-1 d-flex flex-column">
+        {% csrf_token %}
+        <div id="carrito-items" class="flex-grow-1 overflow-auto mb-3"></div>
+        <input type="hidden" name="carrito_data" id="carritoData">
+        <input type="hidden" name="pedido_total" id="pedidoTotal">
+
+        <div class="border-top pt-3 mt-3 bg-white p-3 rounded shadow-sm">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="text-muted">Total estimado:</span>
+                <span class="fw-bold text-primary" id="carrito-total">$0</span>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-3 fw-bold shadow mb-2" id="btnGuardarPedido" onclick="guardarPedido(event)"><i class="bi bi-save fs-5"></i> Completar compra</button>
+            <button type="button" class="btn btn-link text-danger w-100 btn-sm mt-2 text-decoration-none" onclick="vaciarCarrito()">Vaciar carrito</button>
+        </div>
+    </form>
+  </div>
+</div>
+{{ producto_ids|json_script:"available-product-ids" }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let carrito = [];
+    console.log('🎬 Inicializando carrito...');
+    
+    try {
+        const almacen = localStorage.getItem('acuario_carrito');
+        const availableIds = new Set(JSON.parse(document.getElementById('available-product-ids').textContent || '[]'));
+        
+        console.log('📦 localStorage:', almacen ? `${almacen.length} chars` : 'vacío');
+        console.log('📋 Productos disponibles:', availableIds.size);
+        
+        if (almacen) {
+            const parsed = JSON.parse(almacen);
+            if (Array.isArray(parsed)) {
+                carrito = parsed.map(item => ({
+                    id: Number(item.id),
+                    nombre: item.nombre || '',
+                    precio: Number(item.precio),
+                    cantidad: Number(item.cantidad),
+                })).filter(item => {
+                    const valid = Number.isFinite(item.id) &&
+                        item.nombre &&
+                        Number.isFinite(item.precio) &&
+                        Number.isFinite(item.cantidad) &&
+                        item.cantidad > 0 &&
+                        availableIds.has(item.id);
+                    
+                    if (!valid) {
+                        console.warn('⚠️ Item inválido filtrado:', item);
+                    }
+                    return valid;
+                });
+                
+                localStorage.setItem('acuario_carrito', JSON.stringify(carrito));
+                console.log(`✓ Carrito restaurado: ${carrito.length} items válidos`);
+            }
+        } else {
+            console.log('ℹ️ Carrito vacío (no hay localStorage)');
+        }
+    } catch (error) {
+        console.error('❌ Error al inicializar carrito:', error);
+        localStorage.removeItem('acuario_carrito');
+        carrito = [];
+    }
+    
+    console.log('🎯 Estado inicial del carrito:', carrito);
+    renderizarCarrito();
+    actualizarPedidoOculto();
+
+    window.agregarAlCarrito = function(event, id, nombre, precio) {
+        event.preventDefault();
+        console.log('🐠 Agregando al carrito:', {id, nombre, precio});
+        
+        let inputQty = document.getElementById(`qty-${id}`);
+        let cantidad = parseInt(inputQty ? inputQty.value : 1);
+        let maxQty = inputQty && inputQty.max ? parseInt(inputQty.max) : null;
+        
+        if (isNaN(cantidad) || cantidad < 1) cantidad = 1;
+        if (maxQty && cantidad > maxQty) cantidad = maxQty;
+        
+        let existente = carrito.find(item => item.id === id);
+
+        if (existente) {
+            existente.cantidad += cantidad;
+            if (maxQty && existente.cantidad > maxQty) existente.cantidad = maxQty;
+            console.log(`✓ Actualizado ${nombre}: cantidad=${existente.cantidad}`);
+        } else {
+            carrito.push({ id, nombre, precio, cantidad });
+            console.log(`✓ Agregado ${nombre} al carrito`);
+        }
+        
+        guardarYRenderizar();
+        
+        let btn = event.currentTarget; 
+        let originalHTML = btn.innerHTML;
+        
+        btn.innerHTML = '<i class="bi bi-check-circle-fill"></i> ¡Listo!';
+        btn.classList.remove('btn-primary');
+        btn.classList.add('btn-success');
+        
+        setTimeout(() => {
+            btn.innerHTML = originalHTML;
+            btn.classList.remove('btn-success');
+            btn.classList.add('btn-primary');
+        }, 2000);
+    };
+
+    window.cambiarCantidad = function(id, cambio) {
+        let item = carrito.find(item => item.id === id);
+        if (item) {
+            const cantidadAnterior = item.cantidad;
+            item.cantidad += cambio;
+            console.log(`📝 Cantidad de "${item.nombre}": ${cantidadAnterior} → ${item.cantidad}`);
+            
+            if (item.cantidad <= 0) { 
+                console.log(`🗑️ Eliminando "${item.nombre}" (cantidad <= 0)`);
+                eliminarItem(id); 
+                return; 
+            }
+        }
+        guardarYRenderizar();
+    };
+
+    window.eliminarItem = function(id) {
+        const item = carrito.find(i => i.id === id);
+        console.log(`❌ Eliminando del carrito:`, item?.nombre);
+        carrito = carrito.filter(item => item.id !== id);
+        guardarYRenderizar();
+    };
+
+    window.vaciarCarrito = function() {
+        if(confirm("¿Vaciar todo el carrito?")) {
+            console.log('🧹 Vaciando carrito completamente');
+            carrito = [];
+            guardarYRenderizar();
+        }
+    };
+
+    function guardarYRenderizar() {
+        localStorage.setItem('acuario_carrito', JSON.stringify(carrito));
+        console.log(`💾 Carrito guardado en localStorage (${carrito.length} items)`);
+        renderizarCarrito();
+        actualizarPedidoOculto();
+    }
+
+    function renderizarCarrito() {
+        console.log('🎨 Renderizando carrito...');
+        const contenedor = document.getElementById('carrito-items');
+        const totalEl = document.getElementById('carrito-total');
+        const countFloat = document.getElementById('float-count');
+        const countMobile = document.getElementById('mobile-count');
+        const countDesktop = document.getElementById('desktop-count');
+
+        let totalItems = carrito.reduce((acc, item) => acc + item.cantidad, 0);
+        
+        if(countFloat) {
+            countFloat.innerText = totalItems;
+            console.log('✓ Contador flotante actualizado:', totalItems);
+        }
+        if(countMobile) countMobile.innerText = totalItems;
+        if(countDesktop) countDesktop.innerText = totalItems;
+
+        let totalDinero = carrito.reduce((acc, item) => acc + (item.precio * item.cantidad), 0);
+        if(totalEl) {
+            totalEl.innerText = `$${totalDinero.toLocaleString('es-CL')}`;
+            console.log('✓ Total actualizado:', `$${totalDinero}`);
+        }
+
+        if (carrito.length === 0) {
+            console.log('ℹ️ Carrito vacío');
+            contenedor.innerHTML = `<div class="text-center mt-5 text-muted"><i class="bi bi-basket display-1 opacity-25"></i><p class="mt-3">Aún no tienes peces aquí.</p></div>`;
+            return;
+        }
+
+        let html = '<ul class="list-group list-group-flush bg-transparent">';
+        carrito.forEach(item => {
+            const subtotal = item.precio * item.cantidad;
+            html += `
+                <li class="list-group-item d-flex justify-content-between align-items-center p-2 bg-transparent border-bottom">
+                    <div class="ms-2 me-auto">
+                        <div class="fw-bold text-dark">${item.nombre}</div>
+                        <div class="small text-muted">$${item.precio.toLocaleString('es-CL')} c/u</div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="text-right">
+                            <div class="small text-muted">Subtotal</div>
+                            <div class="fw-bold">$${subtotal.toLocaleString('es-CL')}</div>
+                        </div>
+                        <div class="d-flex align-items-center bg-white rounded-pill border px-2 py-1">
+                            <button class="btn btn-sm btn-link text-decoration-none p-0 text-dark" onclick="window.cambiarCantidad(${item.id}, -1)">-</button>
+                            <span class="mx-2 fw-bold small">${item.cantidad}</span>
+                            <button class="btn btn-sm btn-link text-decoration-none p-0 text-dark" onclick="window.cambiarCantidad(${item.id}, 1)">+</button>
+                        </div>
+                        <button class="btn btn-sm text-danger ms-2" onclick="window.eliminarItem(${item.id})"><i class="bi bi-trash"></i></button>
+                    </div>
+                </li>`;
+        });
+        html += '</ul>';
+        contenedor.innerHTML = html;
+        console.log(`✓ Renderizado ${carrito.length} items en carrito`);
+    }
+
+    function abrirModalDetalle(nombre, descripcion, precio, naturaleza, imagenUrl) {
+        document.getElementById('modal-title').innerText = nombre;
+        document.getElementById('modal-desc').innerText = descripcion;
+        document.getElementById('modal-price').innerText = '$' + precio;
+        
+        let imgEl = document.getElementById('modal-img');
+        if (imagenUrl) { imgEl.src = imagenUrl; imgEl.parentElement.style.display = 'block'; } else { imgEl.parentElement.style.display = 'none'; }
+
+        let badgeEl = document.getElementById('modal-badge');
+        badgeEl.className = 'badge position-absolute bottom-0 start-0 m-3 fs-6 shadow';
+        if (naturaleza === 'PACIFICA') { badgeEl.classList.add('bg-success'); badgeEl.innerText = 'Pacífico'; badgeEl.style.display = 'inline-block'; } 
+        else if (naturaleza === 'AGRESIVA') { badgeEl.classList.add('bg-danger'); badgeEl.innerText = 'Agresivo'; badgeEl.style.display = 'inline-block'; } 
+        else { badgeEl.style.display = 'none'; }
+
+        let myModal = new bootstrap.Modal(document.getElementById('productModal'));
+        myModal.show();
+    }
+
+    window.abrirModalDetalle = abrirModalDetalle;
+
+    function actualizarPedidoOculto() {
+        const carritoData = document.getElementById('carritoData');
+        const pedidoTotal = document.getElementById('pedidoTotal');
+        
+        if (!carritoData || !pedidoTotal) {
+            console.error('❌ No se encontraron los campos ocultos del formulario');
+            return;
+        }
+
+        // Actualizar carrito como JSON
+        const carritoJSON = JSON.stringify(carrito);
+        carritoData.value = carritoJSON;
+        
+        // Calcular total correctamente
+        const total = carrito.reduce((acc, item) => {
+            const subtotal = item.precio * item.cantidad;
+            return acc + subtotal;
+        }, 0);
+        
+        // Asegurar que el valor es un string válido
+        pedidoTotal.value = String(total);
+        
+        console.log('✓ Datos actualizados:', {
+            carritoItems: carrito.length,
+            total: total,
+            carritoDataLength: carritoJSON.length,
+            pedidoTotalValue: pedidoTotal.value
+        });
+    }
+
+    window.guardarPedido = function(event) {
+        event.preventDefault();
+        console.log('🛒 Iniciando guardarPedido. Carrito:', carrito);
+        
+        if (carrito.length === 0) {
+            alert('❌ Tu carrito está vacío. Agrega productos primero.');
+            console.warn('Carrito vacío, abortando');
+            return;
+        }
+        
+        actualizarPedidoOculto();
+        const total = carrito.reduce((acc, item) => acc + item.precio * item.cantidad, 0);
+        
+        // Validar que los datos se actualizaron correctamente
+        const carritoData = document.getElementById('carritoData');
+        const pedidoTotal = document.getElementById('pedidoTotal');
+        
+        if (!carritoData.value || !pedidoTotal.value) {
+            console.error('❌ Error: Datos del carrito no se actualizaron', {
+                carritoData: carritoData.value,
+                pedidoTotal: pedidoTotal.value
+            });
+            alert('❌ Error al procesar el carrito. Intenta de nuevo.');
+            return;
+        }
+        
+        // Confirmación amigable
+        const itemCount = carrito.reduce((acc, item) => acc + item.cantidad, 0);
+        const detalle = carrito.map(item => `• ${item.nombre} (${item.cantidad}x)`).join('\n');
+        const userConfirm = window.confirm(`✅ Confirmar compra\n\n${detalle}\n\nTotal: $${total.toLocaleString('es-CL')}\n\n¿Deseas continuar?`);
+        
+        if (userConfirm) {
+            console.log('✓ Usuario confirmó compra, enviando formulario...');
+            localStorage.removeItem('acuario_carrito');
+            
+            // Enviar formulario
+            const form = document.getElementById('guardarPedidoForm');
+            console.log('Form elemento:', form);
+            
+            if (form) {
+                form.submit();
+            } else {
+                console.error('❌ No se encontró el formulario');
+                alert('❌ Error interno: formulario no encontrado');
+            }
+        } else {
+            console.log('✗ Usuario cancela compra');
+        }
+    };
+
+}); // Fin de DOMContentLoaded
+</script>
+
+</body>
+</html>

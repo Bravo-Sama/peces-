@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cierre Manual de Caja | Acuario Garbo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background: linear-gradient(180deg, #e7f7ff 0%, #f6fbff 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #143d59;
+        }
+        .navbar {
+            background: #0b4061;
+        }
+        .navbar-brand, .nav-link, .navbar-text {
+            color: #e7f7ff !important;
+        }
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        .form-control, .form-select {
+            border-radius: 8px;
+            border: 1px solid #d0e8f2;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #0b4061;
+            box-shadow: 0 0 0 0.2rem rgba(11, 64, 97, 0.15);
+        }
+        .btn-primary {
+            background: #0b4061;
+            border: none;
+        }
+        .btn-primary:hover {
+            background: #082d48;
+        }
+        .stat-box {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .stat-box h3 {
+            color: #0b4061;
+            font-weight: bold;
+            margin: 0;
+        }
+        .stat-box p {
+            color: #666;
+            margin: 5px 0 0 0;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg shadow-sm">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="{% url 'panel_admin' %}">
+                <i class="bi bi-droplet-fill me-2 text-info"></i>Acuario Garbo
+            </a>
+            <div class="d-flex align-items-center">
+                <a href="/" class="btn btn-outline-info btn-sm me-2 fw-bold d-none d-md-inline">
+                    <i class="bi bi-shop me-1"></i> Ver Tienda
+                </a>
+                <a href="{% url 'logout' %}" class="btn btn-danger btn-sm fw-bold">
+                    <i class="bi bi-box-arrow-right me-1"></i> Salir
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <!-- Encabezado -->
+                <div class="mb-4">
+                    <a href="{% url 'panel_finanzas' %}" class="text-decoration-none text-muted small fw-bold">
+                        <i class="bi bi-arrow-left me-1"></i> Volver a Finanzas
+                    </a>
+                    <h1 class="fw-bold mt-2">
+                        <i class="bi bi-safe me-2 text-info"></i>Cierre Manual de Caja
+                    </h1>
+                    <p class="text-muted">Realiza un cierre de caja en cualquier momento. Selecciona el rango de fechas y revisa los totales.</p>
+                </div>
+
+                <!-- Card de Formulario -->
+                <div class="card">
+                    <div class="card-body p-5">
+                        <form method="POST" id="cierreForm">
+                            {% csrf_token %}
+
+                            <!-- Fecha Inicio -->
+                            <div class="mb-4">
+                                <label for="fecha_inicio" class="form-label fw-bold text-muted">Fecha de Inicio <span class="text-danger">*</span></label>
+                                <input type="date" 
+                                       id="fecha_inicio" 
+                                       name="fecha_inicio" 
+                                       class="form-control form-control-lg" 
+                                       required>
+                                <small class="text-muted">Desde cuándo quieres hacer cierre</small>
+                            </div>
+
+                            <!-- Fecha Fin -->
+                            <div class="mb-4">
+                                <label for="fecha_fin" class="form-label fw-bold text-muted">Fecha de Fin <span class="text-danger">*</span></label>
+                                <input type="date" 
+                                       id="fecha_fin" 
+                                       name="fecha_fin" 
+                                       class="form-control form-control-lg" 
+                                       required>
+                                <small class="text-muted">Hasta cuándo quieres hacer cierre</small>
+                            </div>
+
+                            <!-- Notas -->
+                            <div class="mb-4">
+                                <label for="notas" class="form-label fw-bold text-muted">Notas (Opcional)</label>
+                                <textarea id="notas" 
+                                          name="notas" 
+                                          class="form-control form-control-lg" 
+                                          rows="3" 
+                                          placeholder="Ej: Cierre de turno nocturno, diferencias observadas, etc."></textarea>
+                                <small class="text-muted">Solo para registro interno</small>
+                            </div>
+
+                            <hr class="my-4">
+
+                            <!-- Vista Previa (se actualiza con JavaScript) -->
+                            <div id="preview" style="display: none;">
+                                <h5 class="fw-bold mb-3">
+                                    <i class="bi bi-eye me-2"></i>Vista Previa del Cierre
+                                </h5>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="stat-box">
+                                            <h3 id="previewIngresos">$0</h3>
+                                            <p><i class="bi bi-arrow-down-circle text-success me-1"></i>Ingresos</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="stat-box">
+                                            <h3 id="previewGastos">$0</h3>
+                                            <p><i class="bi bi-arrow-up-circle text-danger me-1"></i>Gastos</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-12">
+                                        <div class="stat-box">
+                                            <h3 id="previewUtilidad">$0</h3>
+                                            <p><i class="bi bi-graph-up text-info me-1"></i>Utilidad/Pérdida</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="alert alert-info" role="alert">
+                                    <i class="bi bi-info-circle me-2"></i>
+                                    <strong>Rango de Cierre:</strong> <span id="previewRango"></span>
+                                </div>
+
+                                <hr class="my-4">
+                            </div>
+
+                            <!-- Botones -->
+                            <div class="d-flex gap-3 mt-5">
+                                <button type="submit" class="btn btn-success btn-lg flex-grow-1 fw-bold">
+                                    <i class="bi bi-check-circle me-2"></i>Registrar Cierre
+                                </button>
+                                <a href="{% url 'panel_finanzas' %}" class="btn btn-secondary btn-lg fw-bold">
+                                    <i class="bi bi-x-circle me-2"></i> Cancelar
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Información adicional -->
+                <div class="alert alert-warning mt-4" role="alert">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    <strong>Importante:</strong> Los cierres manuales quedan registrados en el historial. Puedes hacer cierres de cualquier rango de fechas cuando lo necesites.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const fechaInicio = document.getElementById('fecha_inicio');
+            const fechaFin = document.getElementById('fecha_fin');
+            const preview = document.getElementById('preview');
+            const previewRango = document.getElementById('previewRango');
+            
+            // Establecer fechas por defecto
+            const hoy = new Date();
+            const hace7Dias = new Date(hoy.getTime() - 7 * 24 * 60 * 60 * 1000);
+            
+            fechaInicio.value = hace7Dias.toISOString().split('T')[0];
+            fechaFin.value = hoy.toISOString().split('T')[0];
+            
+            // Mostrar vista previa cuando cambian las fechas
+            function actualizarPreview() {
+                if (fechaInicio.value && fechaFin.value) {
+                    const inicio = new Date(fechaInicio.value);
+                    const fin = new Date(fechaFin.value);
+                    
+                    previewRango.textContent = `${fechaInicio.value} al ${fechaFin.value}`;
+                    preview.style.display = 'block';
+                }
+            }
+            
+            fechaInicio.addEventListener('change', actualizarPreview);
+            fechaFin.addEventListener('change', actualizarPreview);
+            
+            // Mostrar previa inicial
+            actualizarPreview();
+        });
+    </script>
+</body>
+</html>
